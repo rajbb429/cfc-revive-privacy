@@ -9,19 +9,17 @@ and don't list keywords or use words like "best" or "#1": Play's metadata policy
 
 ## App name (max 30 characters)
 
-    Stress to Strong: Breathe
+    Breath Hold Training: Ribwork
 
-25 characters. The brand comes first so it stands apart from the many apps called
-"Breathe", and it uses plain words that Play won't spell-correct. "Stress" and "Breathe"
-are both words people search for. The home-screen label is shorter, `Stress→Strong`
-(`app_name` in `android/app/src/main/res/values/strings.xml`), so launchers don't cut it off.
-Formerly "4-7-8 & Box Breathing: Ribwork"; the package ID and in-app product ID are unchanged.
+29 characters. "Breath hold training" is a specific search with fewer competitors than 4-7-8 or
+box breathing, and it's what the app now opens on. The brand, Ribwork, stays as the home-screen
+label. Formerly "4-7-8 & Box Breathing: Ribwork"; the package ID and in-app product ID are unchanged.
 
 ## Short description (max 80 characters)
 
-    Calm your breath, then build it: 4-7-8, long exhales, breath holds and ribs
+    Build a longer, calmer breath hold step by step, plus 4-7-8 and box breathing
 
-75 characters. Says what the name means and covers the main search terms.
+77 characters. Says what the title delivers, and keeps the two most-searched breath patterns.
 
 ## Full description (max 4000 characters)
 

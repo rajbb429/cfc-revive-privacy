@@ -1,7 +1,7 @@
 {
-  "name": "Stress to Strong: Breathe",
-  "short_name": "Stress→Strong",
-  "description": "Calm your breath, then build it: 4-7-8, cyclic sighing, long exhales, breath holds and ribcage training.",
+  "name": "Breath Hold Training: Ribwork",
+  "short_name": "Ribwork",
+  "description": "Build a longer, calmer breath hold step by step, plus 4-7-8, box breathing and ribcage training.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
