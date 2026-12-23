@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Ribwork</title>
-<meta name="description" content="Ribwork breathwork for your ribcage and midline: breath training with deep breathing exercises: guided 4-7-6-6 breathing with sound, voice and vibration cues, plus resisted breathing, belt breaths, Valsalva and Müller maneuvers. Works offline, no account, no ads.">
+<meta name="description" content="Ribwork: calm breath-hold training that grows with you. Hold checks, a progress chart, 4-7-8, 4-7-6-6, cyclic sighing, long exhales, box and equal breathing, breath-hold practice, plus resisted breathing, belt breaths, Valsalva and Müller maneuvers. Works offline, no account, no ads.">
 <meta name="theme-color" content="#0e1522">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -578,6 +578,39 @@
   .sheet-link { display: block; margin: 4px 0 12px; min-height: 44px; }
   /* Finished: just the words. */
   #done-sum, #btn-again { display: none; }
+  #btn-again.on { display: inline-block; white-space: nowrap; }
+  .urge { order: 5; min-height: 44px; padding: 0 18px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 0.95rem; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--line); }
+  .urge[hidden] { display: none; }
+  /* Welcome */
+  .welcome { padding: 34px 26px 22px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .welcome h2 { font-family: var(--display); font-weight: 400; font-size: 1.8rem; line-height: 1.2; margin: 0; text-wrap: balance; }
+  .welcome p { margin: 0 0 8px; color: var(--muted); text-wrap: pretty; }
+  .welcome .primary { width: 100%; }
+  .welcome .link-btn { min-height: 44px; }
+  /* Hold progress */
+  .hold-chart { display: block; width: 100%; height: auto; margin-top: 14px; touch-action: manipulation; }
+  .hold-chart text { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .hold-chart .val { fill: var(--ink); font-size: 13px; }
+  .hold-chart .gridl { stroke: var(--line); stroke-width: 1; }
+  .hold-chart .goal { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 4; }
+  .hold-chart .ln { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .hold-chart .pt { fill: var(--accent); stroke: var(--bg0); stroke-width: 2; }
+  .hold-chart .hit { fill: transparent; cursor: pointer; }
+  .chart-note { margin: 6px 0 0; font-size: 0.9rem; min-height: 1.4em; }
+  .checks summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--muted); font-size: 0.9rem; }
+  .checks table { width: 100%; border-collapse: collapse; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+  .checks td { padding: 7px 0; border-bottom: 1px solid var(--line); }
+  .checks td:last-child { text-align: right; }
+  /* Plan */
+  .weeks { display: grid; gap: 2px; margin: 18px 0 8px; }
+  .wk { display: flex; align-items: center; justify-content: space-between; min-height: 40px; border-bottom: 1px solid var(--line); }
+  .wk span { color: var(--muted); }
+  .wk.now span { color: var(--ink); }
+  .wk div { display: flex; gap: 10px; }
+  .wk i { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--muted); opacity: .6; }
+  .wk i.did { background: var(--accent); border-color: var(--accent); opacity: 1; }
+  .wk i.next { border-color: var(--accent); opacity: 1; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+  #plan-body .primary { width: 100%; margin-top: 10px; }
 </style>
 </head>
 <body>
@@ -632,6 +665,7 @@
     <div class="head-cue" id="headCue"></div>
     <div class="sess-hint" id="sessHint" aria-hidden="true"></div>
     <button class="hold-out" id="holdOut" type="button" hidden>Breathe now</button>
+    <button class="urge" id="urgeBtn" type="button" hidden>First urge to breathe</button>
     <div class="meta" id="meta">Tap the circle or Begin</div>
 
     <ol class="legend" id="legend" aria-label="Pattern"></ol>
@@ -713,6 +747,26 @@
       <button class="link-btn" type="button" id="bDelete" hidden>Delete</button>
       <button class="primary" type="button" id="bSave">Save</button>
     </div>
+  </div>
+</dialog>
+
+<!-- First launch -->
+<dialog id="dlg-welcome" class="center" aria-labelledby="welcome-title">
+  <div class="welcome">
+    <h2 id="welcome-title">Hold your breath longer, calmly</h2>
+    <p>First, find the hold that feels easy today. It takes about a minute, and your practice starts at half of it.</p>
+    <button class="primary" type="button" id="w-check">Check my hold</button>
+    <button class="link-btn" type="button" id="w-hold">Skip to 15-second holds</button>
+    <button class="link-btn" type="button" id="w-calm">I'm here to relax</button>
+  </div>
+</dialog>
+
+<!-- 4-week plan -->
+<dialog id="dlg-plan" aria-labelledby="plan-title">
+  <div class="sheet">
+    <div class="grabber"></div>
+    <div class="sheet-head"><h2 id="plan-title">4-week hold plan</h2><button class="icon-btn" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div id="plan-body"></div>
   </div>
 </dialog>
 
@@ -800,6 +854,10 @@
       <label for="opt-voice">Voice guide<small>Speaks “breathe in”, “hold”, “breathe out”</small></label>
       <span class="switch"><input type="checkbox" id="opt-voice"><span></span></span>
     </div>
+    <div class="row">
+      <label for="opt-awake">Keep the screen on<small>Off: your screen sleeps as usual while the sound carries on</small></label>
+      <span class="switch"><input type="checkbox" id="opt-awake"><span></span></span>
+    </div>
     <div class="row" id="row-haptics">
       <label for="opt-haptics">Vibration<small>A gentle pulse at each change</small></label>
       <span class="switch"><input type="checkbox" id="opt-haptics"><span></span></span>
@@ -857,6 +915,19 @@
       <h2 id="stats-title">Your practice</h2>
       <button class="icon-btn" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
+    <div id="st-holds" hidden>
+      <h3>Your breath hold</h3>
+      <div class="tiles">
+        <div class="tile"><b id="st-best">0 s</b><span>longest hold</span></div>
+        <div class="tile"><b id="st-last">–</b><span>latest check</span></div>
+        <div class="tile"><b id="st-gain">–</b><span>since first</span></div>
+      </div>
+      <svg class="hold-chart" id="holdChart" viewBox="0 0 340 170" role="img" hidden></svg>
+      <p class="chart-note" id="chartNote" aria-live="polite"></p>
+      <p class="chart-note" id="urgeNote" hidden></p>
+      <details class="checks" id="checksWrap" hidden><summary>Every hold check</summary><table><tbody id="checksBody"></tbody></table></details>
+    </div>
+    <h3>All sessions</h3>
     <div class="tiles">
       <div class="tile"><b id="st-streak">0</b><span>day streak</span></div>
       <div class="tile"><b id="st-min">0</b><span>minutes total</span></div>
@@ -885,7 +956,7 @@
     <p>Switch on <b>Advanced</b> under the controls to add a head-position progression: up, down, left, right. On 4-7-6-6 your head changes position once per breath, during the empty hold. Advanced is part of the full app.</p>
 
     <h3>Full app</h3>
-    <p>A one-time unlock adds guided Valsalva and Müller maneuvers, with adjustable effort and recovery times, resisted breathing (through a pinched nose or a fist pinhole), bunny breathing, the Yahweh breath prayer, and belt breaths. The safety notes for each stay free to read: pick one above and tap <b>i</b>.</p>
+    <p>A one-time unlock adds the 4-week hold plan, the longer-holds and shorter-rests sessions, guided Valsalva and Müller maneuvers, with adjustable effort and recovery times, resisted breathing (through a pinched nose or a fist pinhole), bunny breathing, the Yahweh breath prayer, and belt breaths. The safety notes for each stay free to read: pick one above and tap <b>i</b>.</p>
 
     <h3>Credits</h3>
     <p>Voice guide recorded with the Kokoro text-to-speech model (Apache 2.0).</p>
@@ -907,6 +978,8 @@
       </div>
     </div>
     <ul class="perks">
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><div><b>4-week hold plan</b><small>Five short sessions a week towards your own goal, with a weekly check</small></div></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><div><b>Longer holds and shorter rests</b><small>The two classic ways to train a breath hold, set to your level</small></div></li>
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><div><b>Valsalva maneuver</b><small>Breathe in, bear down against a closed airway, recover</small></div></li>
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><div><b>Müller maneuver</b><small>Breathe out, pull in against a closed airway, recover</small></div></li>
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><div><b>Your timings</b><small>Effort from 5 to 15 s, 1 to 5 rounds, 30 to 60 s recovery</small></div></li>
@@ -933,7 +1006,7 @@
       <p class="promo-note">Opens Google Play to redeem it. Come back here afterwards and the full app unlocks.</p>
     </details>
     <button class="preview-unlock" type="button" id="btn-preview-unlock" hidden>Preview build: unlock without paying</button>
-    <p class="pro-note">4-7-6-6 breathing stays free, with every sound and setting.</p>
+    <p class="pro-note">Hold checks, breath-hold practice, your progress chart and every calming breath stay free.</p>
   </div>
 </dialog>
 
@@ -993,6 +1066,9 @@
     app: isNative && window.capacitorApp ? window.capacitorApp.App : null,
     keepAwake: isNative && window.capacitorKeepAwake ? window.capacitorKeepAwake.KeepAwake : null,
     notes: isNative && window.capacitorLocalNotifications ? window.capacitorLocalNotifications.LocalNotifications : null,
+    // Ribwork's own plugin (android/.../RibworkPlugin.java): keeps a session going with the
+    // phone locked, and asks for a Play rating.
+    ribwork: isNative && window.Capacitor.registerPlugin ? window.Capacitor.registerPlugin('Ribwork') : null,
     bars: isNative && window.capacitorExports ? window.capacitorExports.SystemBars : null,
   };
 
@@ -1002,9 +1078,10 @@
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
   };
   const DEFAULTS = {
-    ex: '4766', minutes: 5, rounds: 3, method: 'pinched', vStrain: 10, mStrain: 8, recovery: 45,
+    ex: 'hold', calm: '478', awake: true, minutes: 5, rounds: 3, method: 'pinched', vStrain: 10, mStrain: 8, recovery: 45,
     sound: 'bowl', ambience: 'none', volume: 0.7, voice: false, haptics: true, counts: false, scene: 'auto', remind: { on: false, time: '21:00' },
   };
+  const isFirstLaunch = store.get('ribwork.settings', null) === null;
   const set = Object.assign({}, DEFAULTS, store.get('ribwork.settings', {}));
   const saveSettings = () => store.set('ribwork.settings', set);
 
@@ -1014,7 +1091,22 @@
   // Breath-hold practice: the hold grows a little each time a session is finished without
   // stopping early, stays put after one early stop, and eases back after two or more.
   const HOLD = Object.assign({ level: 15, best: 0, sessions: 0 }, store.get('ribwork.hold', {}));
+  // pb: longest hold ever; first: the first hold check; log: finished hold sessions.
+  if (!HOLD.pb) HOLD.pb = Math.max(HOLD.best || 0, 0, ...(HOLD.checks || []).map((c) => c.s));
+  if (!HOLD.first && HOLD.checks && HOLD.checks.length) HOLD.first = HOLD.checks[0];
   const HOLD_MIN = 10, HOLD_MAX = 120;
+  const HOLD_IDS = ['hold', 'holdlong', 'holdrests'];
+  const latestCheck = () => (HOLD.checks && HOLD.checks.length ? HOLD.checks[HOLD.checks.length - 1] : null);
+  // Sessions scale from the latest comfortable hold; without one, practice holds are about half of it.
+  const baseHold = () => (latestCheck() ? latestCheck().s : HOLD.level * 2);
+  const sessionHold = (share) => Math.min(HOLD_MAX, Math.max(5, Math.round(baseHold() * share)));
+  // Turns [{ hold, rest }] into one long timeline; the last hold needs no rest after it.
+  const holdRounds = (rounds) => rounds.flatMap((x, i) => [
+    { k: 'in', vis: 'rise', word: 'Breathe in', d: 4, hint: 'a normal breath, not a big one', say: 'Breathe in', label: 'Inhale', round: i },
+    { k: 'hold', vis: 'full', word: 'Hold', d: x.hold, hint: 'soft shoulders, soft jaw', say: 'Hold', label: 'Hold', ticks: true, round: i },
+    { k: 'out', vis: 'fall', word: 'Breathe out', d: 5, hint: 'slowly, then breathe normally', say: 'Breathe out', label: 'Exhale', round: i },
+    i < rounds.length - 1 && { k: 'recover', vis: 'free', word: 'Breathe normally', d: x.rest, hint: `next hold: ${rounds[i + 1].hold} s`, say: 'Release. Breathe normally.', label: 'Recover', round: i },
+  ].filter(Boolean));
   const holdStep = (l) => Math.max(2, Math.round(l * 0.1));
   let holdSkips = 0;
   const RECOVER = () => ({ k: 'recover', vis: 'free', word: 'Release', d: set.recovery, hint: 'breathe normally, stay seated', say: 'Release. Breathe normally.', label: 'Recover' });
@@ -1065,20 +1157,21 @@
   const ADV = ['4766', 'valsalva', 'muller', 'resisted', 'belt'];
   // The exercise sheet: free breaths first, then the full app.
   const EX_GROUPS = [
-    { label: 'To settle', ids: ['4766', '478', 'box', 'equal', 'hold'] },
+    { label: 'Breath holds', ids: ['holdcheck', 'hold', 'holdlong', 'holdrests'], plan: true },
+    { label: 'To calm', ids: ['478', '4766', 'sigh', 'long', 'equal', 'box', 'yahweh'] },
     { label: 'Your breaths', custom: true, ids: [] },
-    { label: 'To train your ribs', ids: ['yahweh', 'bunny', 'resisted', 'belt', 'valsalva', 'muller'] },
+    { label: 'To build strength', ids: ['resisted', 'belt', 'valsalva', 'muller', 'bunny'] },
   ];
   const BLURB = {
-    '4766': 'Slow everything down', '478': 'Wind down for sleep', box: 'Steady under pressure', hold: 'Longer holds, step by step',
+    '4766': 'Slow everything down', '478': 'Wind down for sleep', box: 'Steady under pressure', sigh: 'Two breaths in, one long out', long: 'Out twice as long as in', hold: 'Longer holds, step by step',
     yahweh: 'A silent breath prayer', bunny: 'Quick sniffs to reset', resisted: 'Pinched nose or fist pinhole',
     belt: 'Ribs, arms and twists', valsalva: 'Bear down, then recover', muller: 'Pull in, then recover',
   };
-  const PICK_NAME = { '4766': '4-7-6-6 breathing', '478': '4-7-8 breathing', box: 'Box breathing', equal: 'Equal breathing', hold: 'Breath-hold practice', holdcheck: 'Hold check' };
+  const PICK_NAME = { '4766': '4-7-6-6 breathing', '478': '4-7-8 breathing', box: 'Box breathing', equal: 'Equal breathing', sigh: 'Cyclic sighing', long: 'Long exhale', hold: 'Breath-hold practice', holdcheck: 'Hold check', holdlong: 'Longer holds', holdrests: 'Shorter rests' };
   // What each breath is for, in the quiet list.
   const PURPOSE = {
-    '4766': 'to slow down', '478': 'for sleep', box: 'to steady', equal: 'to balance', hold: 'to build',
-    yahweh: 'to pray', bunny: 'to reset', resisted: 'to strengthen', belt: 'to expand', valsalva: 'to brace', muller: 'to pull in',
+    '4766': 'to slow down', '478': 'for sleep', sigh: 'to calm fast', long: 'to unwind', box: 'to steady', equal: 'to balance', yahweh: 'to pray',
+    holdcheck: 'find your level', hold: 'grows with you', holdlong: 'each hold longer', holdrests: 'each rest shorter', resisted: 'breath strength', belt: 'rib expansion', valsalva: 'to brace', muller: 'to pull in', bunny: 'to wake up',
   };
 
   // ---------- Your own breaths ----------
@@ -1165,6 +1258,35 @@
         care: 'If you feel lightheaded, return to your normal breathing. This app is for relaxation and is not medical advice.',
       },
     },
+    sigh: {
+      name: 'Cyclic sighing', title: 'cyclic sighing', tag: 'Sigh', free: true, unit: ['sigh', 'sighs'],
+      idle: ['Breathe with me', 'two breaths in, one long breath out'],
+      lead: { d: 4, word: 'Settle in', hint: 'breathe out gently', say: 'Settle in' },
+      phases: () => [
+        { k: 'in', vis: 'rise', to: 0.9, word: 'Breathe in', d: 3, hint: 'through the nose, most of the way', say: 'Breathe in', label: 'Inhale' },
+        { k: 'in2', vis: 'rise', from: 0.9, word: 'In again', d: 1, hint: 'a short sip to top up', label: 'Top up' },
+        { k: 'out', vis: 'fall', word: 'Breathe out', d: 6, hint: 'long and slow, through the mouth', say: 'Breathe out', label: 'Exhale' },
+      ],
+      info: {
+        lead: 'Two breaths in through the nose, a long one and a short top-up, then a long, slow breath out through the mouth. Also called the physiological sigh. In a 2023 Stanford study, five minutes of cyclic sighing a day lifted mood more than the same time spent in mindfulness meditation.',
+        how: ['Breathe in through your nose until you are nearly full.', 'Take one more short sip of air through the nose to top up.', 'Let it all go slowly through your mouth, longer than the breaths in.', 'Five minutes is plenty. Keep it gentle, never forced.'],
+        care: 'If you feel lightheaded, return to your normal breathing. This app is for relaxation and is not medical advice.',
+      },
+    },
+    long: {
+      name: 'Long exhale', title: 'long-exhale breathing', tag: '4 · 8', free: true, unit: ['breath', 'breaths'],
+      idle: ['Breathe with me', 'out twice as long as in'],
+      lead: { d: 4, word: 'Settle in', hint: 'breathe out gently', say: 'Settle in' },
+      phases: () => [
+        { k: 'in', vis: 'rise', word: 'Breathe in', d: 4, hint: 'soft, through the nose', say: 'Breathe in', label: 'Inhale' },
+        { k: 'out', vis: 'fall', word: 'Breathe out', d: 8, hint: 'slowly, all the way out', say: 'Breathe out', label: 'Exhale' },
+      ],
+      info: {
+        lead: 'In for 4, out for 8. Making the breath out longer than the breath in is the simplest way to tell your body it can slow down, and it needs no holds.',
+        how: ['Breathe in through your nose for 4.', 'Breathe out for 8, through the nose or softly through pursed lips.', 'Let the end of each breath out be quiet and unhurried.', 'If 8 feels long, it gets easier after a few rounds.'],
+        care: 'If you feel lightheaded, return to your normal breathing. This app is for relaxation and is not medical advice.',
+      },
+    },
     holdcheck: {
       name: 'Hold check', title: 'a breath-hold check', tag: 'Hold check', free: true, safety: true, ackAs: 'hold', rounds: 1, unit: ['check', 'checks'],
       idle: ['Hold check', 'how long a hold feels easy'],
@@ -1187,7 +1309,7 @@
       ],
       about: `<p>Calm breath holds after a normal breath, with easy breathing in between. Each time you finish a session without stopping early, the next one's holds get a few seconds longer, so holding your breath gets more comfortable a little at a time.</p>
         <h3>How it goes</h3>
-        <ul><li>Breathe normally for 20 seconds to settle. Don't take big or fast breaths first.</li><li>Take a normal breath in, not a big one, and hold. Keep your shoulders and jaw soft.</li><li>Breathe out slowly, then breathe normally for 40 seconds before the next hold.</li><li>Need to breathe before the hold ends? Tap <b>Breathe now</b>. That's fine: your next session stays at the same length.</li></ul>
+        <ul><li>Breathe normally for 20 seconds to settle. Don't take big or fast breaths first.</li><li>Take a normal breath in, not a big one, and hold. Keep your shoulders and jaw soft.</li><li>Breathe out slowly, then breathe normally for 40 seconds before the next hold.</li><li>Tap <b>First urge to breathe</b> when you first want a breath, then stay soft. Over the weeks that moment tends to come later.</li><li>Need to breathe before the hold ends? Tap <b>Breathe now</b>. That's fine: your next session stays at the same length.</li></ul>
         <h3>How it grows</h3>
         <p>Holds start at 15 seconds and grow by about a tenth after each session you finish without stopping early, up to 2 minutes. If you stop early twice in one session, the next one eases back a little.</p>`,
       warn: `<h3>Never practice breath holds</h3>
@@ -1198,6 +1320,24 @@
       <p>Dizzy, tingly, lightheaded, changes in your vision, chest pain, or a strong urge to breathe. Holds should feel calm, never strained.</p>`,
       foot: 'This is a gentle practice, not a contest: holds only grow when a session feels easy. This app guides timing only and is not medical advice.',
       ack: "I'm sitting or lying down, on dry land, and I'll breathe the moment I need to.",
+    },
+    holdlong: {
+      name: 'Longer holds', title: 'longer holds', tag: 'Longer holds', safety: true, ackAs: 'hold', rounds: 1, flat: true, unit: ['hold', 'holds'],
+      get idle() { return ['Longer holds', `${sessionHold(0.4)} s up to ${sessionHold(0.9)} s`]; },
+      lead: { d: 20, word: 'Breathe normally', hint: 'easy breaths, nothing deep', say: 'Sit down and breathe normally.' },
+      phases: () => holdRounds([0.4, 0.5, 0.6, 0.7, 0.8, 0.9].map((x) => ({ hold: sessionHold(x), rest: 90 }))),
+      about: `<p>Six holds, each a little longer than the last, with the same 90 seconds of easy breathing in between. Divers call this an O2 table. It gets you used to longer holds while staying under the hold that felt easy in your last check.</p>
+        <h3>How it goes</h3>
+        <ul><li>Breathe normally for 20 seconds. Don't take big or fast breaths first.</li><li>Take a normal breath in and hold. Holds climb from 40% to 90% of your latest hold check, never past 2 minutes.</li><li>Breathe out slowly, then breathe normally until the next hold.</li><li>Need to breathe sooner? Tap <b>Breathe now</b>.</li></ul>`,
+    },
+    holdrests: {
+      name: 'Shorter rests', title: 'shorter rests', tag: 'Shorter rests', safety: true, ackAs: 'hold', rounds: 1, flat: true, unit: ['hold', 'holds'],
+      get idle() { return ['Shorter rests', `${sessionHold(0.5)} s holds`]; },
+      lead: { d: 20, word: 'Breathe normally', hint: 'easy breaths, nothing deep', say: 'Sit down and breathe normally.' },
+      phases: () => holdRounds([75, 65, 55, 45, 35, 0].map((rest) => ({ hold: sessionHold(0.5), rest }))),
+      about: `<p>Six holds of the same length, with a shorter rest each time. Divers call this a CO2 table. The urge to breathe comes from carbon dioxide building up, and shorter rests let you practice staying relaxed as it does.</p>
+        <h3>How it goes</h3>
+        <ul><li>Breathe normally for 20 seconds. Don't take big or fast breaths first.</li><li>Take a normal breath in and hold for half of your latest hold check.</li><li>Breathe normally in between. Rests go from 75 seconds down to 35.</li><li>Need to breathe sooner? Tap <b>Breathe now</b>.</li></ul>`,
     },
     valsalva: {
       name: 'Valsalva', tag: 'Valsalva', unit: ['round', 'rounds'],
@@ -1338,6 +1478,7 @@
   const SMIN = 0.7, SMAX = 1, SMID = 0.85;
   const START = { rise: SMIN, sniffs: SMIN, puffs: SMAX, full: SMAX, fall: SMAX, empty: SMIN, press: 0.97, pull: 0.72, free: SMID };
   const END = { rise: SMAX, sniffs: SMAX, puffs: SMIN, full: SMAX, fall: SMIN, empty: SMIN, press: 0.97, pull: 0.72, free: SMID };
+  ['holdlong', 'holdrests'].forEach((id) => { const { warn, foot, ack } = EX.hold; Object.assign(EX[id], { warn, foot, ack }); });
   const HAPTIC = { sniffs: [25, 475, 25, 475, 25, 475, 25, 475, 25, 475, 25], puffs: [25, 475, 25, 475, 25, 475, 25, 475, 25, 475, 25], rise: [35], full: [18], fall: [30, 90, 30], empty: [18], press: [70], pull: [70], free: [20, 60, 20] };
 
   // ---------- Elements ----------
@@ -1439,12 +1580,14 @@
     let end = 0;
     for (let i = 0; i < steps.length; i++) { end += steps[i].d; if (t < end || i === steps.length - 1) return { i, step: steps[i], left: end - t }; }
   }
-  const isMinutes = () => ['4766', '478', 'box', 'equal', 'bunny', 'yahweh', 'resisted'].includes(P.id) || !!P.ex.custom;
+  const isMinutes = () => ['4766', '478', 'box', 'equal', 'sigh', 'long', 'bunny', 'yahweh', 'resisted'].includes(P.id) || !!P.ex.custom;
   const cyclesFor = () => {
     if (P.ex.rounds) return P.ex.rounds;
     if (!isMinutes()) return set.rounds;
     return set.minutes > 0 ? Math.max(1, Math.round(set.minutes * 60 / P.cycle)) : Infinity;
   };
+  // Hold sessions with changing lengths run once through, so count their holds instead.
+  const unitCount = () => (P.ex.flat ? P.ph.filter((p) => p.k === 'hold').length : cyclesFor());
   const totalSec = () => P.lead + S.cycles * P.cycle;
   const fmt = (s) => { s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
   const plural = (n) => (n === 1 ? P.ex.unit[0] : P.ex.unit[1]);
@@ -1720,6 +1863,7 @@
   // The Android app's web view has no Wake Lock API, so it uses the keep-awake plugin.
   let wake = null;
   async function holdWake() {
+    if (set.awake === false) { dropWake(); return; }
     if (Native.keepAwake) { Native.keepAwake.keepAwake().catch(() => {}); return; }
     try { if ('wakeLock' in navigator && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } } catch {}
   }
@@ -1840,6 +1984,7 @@
       b.classList.toggle('locked', locked);
       b.setAttribute('aria-label', locked ? `${EX[b.dataset.ex].name} (locked)` : EX[b.dataset.ex].name);
     });
+    const pr = $('planRow'); if (pr) pr.classList.toggle('locked', !Pro.unlocked);
     if (isLocked(set.ex) && S.status === 'idle') selectExercise('4766');
     else if (P && S.status === 'idle') selectExercise(P.id);
     refreshPaywall();
@@ -1850,12 +1995,16 @@
     $('pro-status').textContent = '';
     refreshPaywall();
     openDialog('dlg-pro');
+    // The buy button takes focus and would scroll the list of what's included out of view.
+    $('dlg-pro').scrollTop = 0; document.querySelector('.pro').scrollTop = 0;
   }
   function afterUnlock() {
     $('pro-status').textContent = 'Unlocked. Thank you!';
     setTimeout(() => {
       closeDialog($('dlg-pro'));
-      if (pendingEx) { selectExercise(pendingEx); pendingEx = null; }
+      if (pendingEx === 'plan') openDialog('dlg-plan');
+      else if (pendingEx) selectExercise(pendingEx);
+      pendingEx = null;
     }, 900);
   }
   // Keeps refreshPaywall from overwriting a message while a purchase call runs.
@@ -1970,14 +2119,15 @@
     el.exercises.querySelectorAll('.ex-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ex === id)));
     $('exPickName').textContent = PICK_NAME[id] || EX[id].name;
     $('editBreath').hidden = !EX[id].custom;
-    $('holdCheck').hidden = id !== 'hold';
+    $('holdCheck').hidden = !HOLD_IDS.includes(id);
+    if (EX[id].free && !EX[id].safety) { set.calm = id; saveSettings(); } // what the widget's calm button opens
     updateStill();
     el.methodCtl.hidden = id !== 'resisted';
     $('voiceBtn').hidden = !!EX[id].silent; // bunny and Yahweh have no voiceover
     reflectAdv();
     preloadVoice(id);
     el.durCtl.hidden = !isMinutes();
-    el.roundCtl.hidden = isMinutes() || id === 'resisted';
+    el.roundCtl.hidden = isMinutes() || id === 'resisted' || !!EX[id].rounds;
     durNote();
   }
   // The home screen's two quiet lines: the breath's name, and how to begin.
@@ -1985,7 +2135,9 @@
     if (!P) return;
     $('stillName').textContent = P.ex.custom ? P.ex.name : PICK_NAME[P.id] || P.ex.name;
     $('stillTap').textContent = isLocked(P.id) ? 'Part of the full app · tap to unlock'
+      : planEx() === P.id ? (PLAN.lastDay === dayKey() ? 'Next in your plan · best left for tomorrow' : `${planLabel()} · tap anywhere to begin`)
       : P.id === 'hold' ? `${HOLD.level} s holds · tap anywhere to begin`
+      : P.ex.flat ? `${P.ex.idle[1]} · tap to begin`
       : P.id === 'holdcheck' ? 'Hold until the first urge to breathe · tap to begin'
       : 'Tap anywhere to begin';
   }
@@ -2008,6 +2160,7 @@
     selectExercise(P.id);
   });
   el.exercises.addEventListener('click', (e) => {
+    if (e.target.closest('#planRow')) { closeDialog($('dlg-ex')); openDialog('dlg-plan'); return; }
     const b = e.target.closest('.ex-btn'); if (!b || S.status !== 'idle') return;
     closeDialog($('dlg-ex'));
     if (isLocked(b.dataset.ex)) openPaywall(b.dataset.ex);
@@ -2021,7 +2174,7 @@
         const mine = CUSTOM.map((c) => row(`c${c.id}`)).join('');
         return `<p class="ex-group">${g.label}</p>${mine}<button class="ex-new" type="button" id="newBreath">+ Make your own</button>`;
       }
-      return `<p class="ex-group">${g.label}</p>` + g.ids.map(row).join('');
+      return `<p class="ex-group">${g.label}</p>` + g.ids.map(row).join('') + (g.plan ? `<button class="ex-row" type="button" id="planRow"><span class="ex-txt">4-week plan</span><span class="ex-why">to your own goal</span><span class="ex-full">full app</span></button>` : '');
     }).join('');
     $('newBreath').addEventListener('click', (e) => { e.stopPropagation(); closeDialog($('dlg-ex')); openBuilder(null); });
     if (P) {
@@ -2029,6 +2182,7 @@
         b.setAttribute('aria-pressed', String(b.dataset.ex === P.id));
         b.classList.toggle('locked', isLocked(b.dataset.ex));
       });
+      $('planRow').classList.toggle('locked', !Pro.unlocked);
     }
   }
   buildExerciseList();
@@ -2092,7 +2246,7 @@
   function requestBegin() {
     if (isLocked(P.id)) { openPaywall(P.id); return; }
     const ak = P.ex.ackAs || P.id;
-    if ((!P.ex.free || P.ex.safety) && !P.ex.noAck && !acks[ak]) { openSafety(ak, true); return; }
+    if ((!P.ex.free || P.ex.safety) && !P.ex.noAck && !acks[ak]) { openSafety(EX[P.id].about ? P.id : ak, true); return; }
     begin();
   }
   function begin() {
@@ -2101,16 +2255,17 @@
     S.cycles = cyclesFor();
     S.leadFrom = S.idleScale;
     S.startPerf = now(); S.pausedTotal = 0; S.lastKey = null; S.lastHead = null;
-    holdSkips = 0;
+    holdSkips = 0; S.urges = []; S.urgeKey = null; S.cut = {};
     S.status = 'running';
     if (A.ctx) { A.next = 0; freshCueBus(); startAmbience(); scheduleAhead(); }
-    holdWake();
+    holdWake(); keepRunning();
     reflectControls();
     if (!P.ex.lead.steps) speak(P.ex.lead.say);
   }
   function pause() {
     if (S.status !== 'running') return;
     S.pausedAt = now(); S.status = 'paused';
+    stopRunning(0);
     freshCueBus(); stopAmbience(0.6);
     stopVoice();
     root.dataset.phase = 'paused';
@@ -2123,17 +2278,26 @@
     S.pausedTotal += now() - S.pausedAt; S.status = 'running';
     S.lastKey = null;
     if (A.ctx) { startAmbience(); resyncCues(); }
-    holdWake();
+    holdWake(); keepRunning();
     reflectControls();
+  }
+  // Every hold finished by this point in the session, with how long it really lasted.
+  function holdsDone(sec) {
+    const out = [], s = sec - P.lead + 0.05;
+    for (let c = 0; c < S.cycles && c * P.cycle < s; c++) P.ph.forEach((p, i) => {
+      if (p.k === 'hold' && c * P.cycle + P.off[i] + p.d <= s) out.push(S.cut[`${c}-${i}`] ?? p.d);
+    });
+    return out;
   }
   function finish(completed) {
     const sec = elapsedSec();
-    const reps = completed ? S.cycles : Math.max(0, Math.floor((sec - P.lead) / P.cycle));
+    const holds = HOLD_IDS.includes(P.id) ? holdsDone(sec) : [];
+    const reps = P.ex.flat ? holds.length : completed ? S.cycles : Math.max(0, Math.floor((sec - P.lead) / P.cycle));
     const practiced = Math.max(0, Math.min(sec, totalSec()) - P.lead);
     if (!completed) freshCueBus();
     stopAmbience(completed ? 3 : 0.6);
     if (!completed) stopVoice();
-    dropWake();
+    dropWake(); stopRunning(completed ? 10000 : 0); // let the closing chime ring out
     S.status = 'idle'; S.lastKey = null;
     delete root.dataset.phase;
     document.body.classList.remove('focus');
@@ -2143,17 +2307,123 @@
       $('done-title').textContent = P.ex.free ? 'Well breathed.' : 'Nicely done.';
       $('done-sum').textContent = `${reps} ${plural(reps)} · ${fmt(practiced)}`;
       $('done-note').textContent = P.ex.doneNote || (P.ex.free ? 'Stay here a moment and notice how you feel.' : 'Stay seated for a minute before you stand up.');
-      if (P.id === 'hold') $('done-note').textContent = holdProgress(completed);
-      if (P.id === 'holdcheck') {
-        $('done-title').textContent = lastCheck != null ? `${lastCheck} seconds.` : 'Well breathed.';
-        $('done-note').textContent = lastCheck != null ? `That's your comfortable hold today. Your practice holds now start at ${HOLD.level} s, half of it, and grow from there.` : 'Try again when you are ready: tap Breathe at the first real urge.';
+      const id = P.id, measured = lastCheck;
+      $('btn-again').classList.remove('on');
+      if (id === 'hold') $('done-note').textContent = holdProgress(completed);
+      else if (P.ex.flat) $('done-note').textContent = !completed ? 'Every hold counts. Pick it up again whenever you like.'
+        : holdSkips === 0 ? 'Every hold done, start to finish.' : 'Done. Breathing early is part of the practice.';
+      if (holds.length) $('done-note').textContent += recordHolds(id, holds);
+      if (id === 'holdcheck') {
+        const prev = (HOLD.checks || []).slice(-2)[0], gain = measured != null && HOLD.checks.length > 1 ? measured - prev.s : 0;
+        $('done-title').textContent = measured != null ? `${measured} seconds.` : 'Well breathed.';
+        $('done-note').textContent = measured != null
+          ? `${gain > 0 ? `That's ${gain} s more than last time.` : "That's your comfortable hold today."} Your practice holds are ${HOLD.level} s and grow from there.`
+          : 'That was too short to measure. Try again when you are ready, and tap Breathe at the first real urge.';
         lastCheck = null;
-        selectExercise('hold');
+        selectExercise(measured != null ? 'hold' : 'holdcheck');
+        if (measured != null && !planEx()) { $('btn-again').textContent = 'Practice now'; $('btn-again').classList.add('on'); }
       }
+      const step = completed && planAdvance(id, measured);
+      if (step) { $('done-note').textContent += ` ${step}`; if (planEx()) selectExercise(planEx()); }
+      if (completed && holdSkips === 0) { REVIEW.good++; store.set('ribwork.review', REVIEW); }
       if (completed) speak('Well done');
       openDialog('dlg-done');
     }
   }
+  // Saves a hold session's longest hold and average first urge; returns a line about them.
+  function recordHolds(id, holds) {
+    const longest = Math.round(Math.max(...holds));
+    const u = S.urges.length ? Math.round(S.urges.reduce((a, b) => a + b, 0) / S.urges.length) : null;
+    const before = (HOLD.log || []).filter((x) => x.u != null).pop();
+    HOLD.log = (HOLD.log || []).concat({ at: Date.now(), x: id, h: longest, u }).slice(-200);
+    HOLD.pb = Math.max(HOLD.pb || 0, longest);
+    store.set('ribwork.hold', HOLD);
+    if (u == null) return '';
+    return ` First urge at about ${u} s${before && u > before.u ? `, ${u - before.u} s later than last time` : ''}.`;
+  }
+
+  // ---------- 4-week plan ----------
+  // Step 0 is a hold check, then four weeks of five sessions, each week ending in a check.
+  let PLAN = store.get('ribwork.plan', null); // { on, step, base, goal, lastDay, end }
+  const PLAN_WEEK = ['hold', 'holdrests', 'hold', 'holdlong', 'holdcheck'];
+  const PLAN_LAST = PLAN_WEEK.length * 4;
+  const planEx = () => (PLAN && PLAN.on && Pro.unlocked ? (PLAN.step === 0 ? 'holdcheck' : PLAN_WEEK[(PLAN.step - 1) % 5]) : null);
+  const planLabel = () => (PLAN.step === 0 ? 'Your plan starts here' : `Week ${Math.ceil(PLAN.step / 5)}, session ${(PLAN.step - 1) % 5 + 1}`);
+  const planGoal = (base) => Math.ceil(Math.min(base * 1.3, base + 30) / 5) * 5; // about a third longer, 30 s more at most
+  function startPlan() {
+    const c = latestCheck(), fresh = c && Date.now() - c.at < 7 * 864e5;
+    PLAN = { on: true, step: fresh ? 1 : 0, base: fresh ? c.s : null, goal: fresh ? planGoal(c.s) : null, lastDay: '' };
+    store.set('ribwork.plan', PLAN);
+  }
+  // Moves on when the session the plan was waiting for is finished. Returns a line for the finish note.
+  function planAdvance(id, measured) {
+    if (planEx() !== id || (id === 'holdcheck' && measured == null)) return '';
+    if (PLAN.step === 0) { PLAN.base = measured; PLAN.goal = planGoal(measured); }
+    PLAN.step++; PLAN.lastDay = dayKey();
+    let line = PLAN.step === 1 ? `Your 4-week goal: ${PLAN.goal} s.` : (PLAN.step - 1) % 5 === 0 ? `Week ${(PLAN.step - 1) / 5} done.` : 'One more plan session done.';
+    if (PLAN.step > PLAN_LAST) {
+      PLAN.on = false; PLAN.end = measured;
+      line = `Four weeks done: ${PLAN.base} s to ${measured} s.`;
+    }
+    store.set('ribwork.plan', PLAN);
+    return line;
+  }
+  function renderPlan() {
+    const body = $('plan-body'), tile = (b, t) => `<div class="tile"><b>${b}</b><span>${t}</span></div>`;
+    if (!PLAN || !PLAN.on || !Pro.unlocked) {
+      const done = PLAN && PLAN.end && Pro.unlocked;
+      body.innerHTML = (done ? `<p>You finished: from ${PLAN.base} s to ${PLAN.end} s over four weeks. Start again to set a new goal.</p>` : '')
+        + `<p>Twenty short sessions, five a week, towards a hold that's about a third longer than today's.</p>
+        <ul><li>Two practice sessions, where holds grow as they feel easy</li><li>One with shorter rests and one with longer holds</li><li>One hold check, to see how far you've come</li></ul>
+        <p>Do them on any days you like, one a day at most. Your goal comes from your own hold check. Everyone's pace differs, so treat it as a direction, not a test.</p>
+        <button class="primary" type="button" data-plan="${Pro.unlocked ? 'start' : 'unlock'}">${Pro.unlocked ? 'Start the plan' : 'Part of the full app · Unlock'}</button>`;
+      return;
+    }
+    const c = latestCheck();
+    const weeks = [0, 1, 2, 3].map((w) => {
+      const dots = PLAN_WEEK.map((_, d) => { const n = w * 5 + d + 1; return `<i class="${n < PLAN.step ? 'did' : n === PLAN.step ? 'next' : ''}"></i>`; }).join('');
+      const did = Math.min(5, Math.max(0, PLAN.step - 1 - w * 5));
+      return `<div class="wk${Math.ceil(PLAN.step / 5) === w + 1 ? ' now' : ''}" role="img" aria-label="Week ${w + 1}: ${did} of 5 done"><span>Week ${w + 1}</span><div>${dots}</div></div>`;
+    }).join('');
+    body.innerHTML = (PLAN.goal ? `<div class="tiles">${tile(`${PLAN.base} s`, 'started at')}${tile(`${c ? c.s : PLAN.base} s`, 'latest check')}${tile(`${PLAN.goal} s`, 'goal')}</div>` : '<p>First, a hold check sets your goal.</p>')
+      + `<div class="weeks">${weeks}</div><p>Next: ${PICK_NAME[planEx()]}${PLAN.lastDay === dayKey() ? '. You\'ve done today\'s, so it\'s best left for tomorrow.' : '.'}</p>
+      <button class="primary" type="button" data-plan="go">${PLAN.lastDay === dayKey() ? 'Do it anyway' : 'Begin'}</button>
+      <button class="link-btn sheet-link" type="button" data-plan="reset">Start over</button>`;
+  }
+  $('plan-body').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-plan]'); if (!b) return;
+    const act = b.dataset.plan;
+    if (act === 'reset' && !b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Tap again to clear this plan and start over'; return; }
+    if (act === 'start' || act === 'reset') { startPlan(); selectExercise(planEx()); renderPlan(); return; }
+    closeDialog($('dlg-plan'));
+    if (act === 'unlock') openPaywall('plan');
+    else if (S.status === 'idle') { selectExercise(planEx()); requestBegin(); }
+  });
+
+  // ---------- Play rating ----------
+  // Asked once after three sessions finished without stopping early, and once more much later.
+  // Google decides whether its card really shows.
+  const REVIEW = Object.assign({ good: 0, asked: 0 }, store.get('ribwork.review', {}));
+  function maybeAskReview() {
+    if (!Native.ribwork || REVIEW.good < [3, 30, Infinity][REVIEW.asked] || document.visibilityState !== 'visible') return;
+    REVIEW.asked++; store.set('ribwork.review', REVIEW);
+    setTimeout(() => { if (S.status === 'idle') Native.ribwork.requestReview().catch(() => {}); }, 700);
+  }
+
+  // ---------- Keep going with the phone locked ----------
+  let runOff = 0;
+  function keepRunning() {
+    clearTimeout(runOff);
+    if (!Native.ribwork) return;
+    const left = isFinite(S.cycles) ? Math.ceil(totalSec() - elapsedSec()) : 0;
+    Native.ribwork.startSession({ title: PICK_NAME[P.id] || P.ex.name, seconds: left }).catch(() => {});
+  }
+  function stopRunning(wait) {
+    clearTimeout(runOff);
+    if (Native.ribwork) runOff = setTimeout(() => Native.ribwork.stopSession().catch(() => {}), wait);
+  }
+  if (Native.ribwork) Native.ribwork.addListener('endSession', () => { if (S.status !== 'idle') finish(false); });
+
   // After a breath-hold session: decide the next session's hold length and say so.
   function holdProgress(completed) {
     const was = HOLD.level;
@@ -2174,20 +2444,36 @@
   // "Breathe now" during a hold: jump straight to breathing out.
   let lastCheck = null;
   function breatheNow() {
-    if (S.status !== 'running' || (P.id !== 'hold' && P.id !== 'holdcheck')) return;
+    if (S.status !== 'running' || !(HOLD_IDS.includes(P.id) || P.id === 'holdcheck')) return;
     const st = stateAt(elapsedSec());
     if (st.lead || P.ph[st.i].k !== 'hold') return;
     if (P.id === 'holdcheck') {
-      // A comfortable hold, measured to the first urge: practice holds start at half of it.
-      lastCheck = Math.round(st.pt);
-      HOLD.checks = (HOLD.checks || []).concat({ at: Date.now(), s: lastCheck }).slice(-30);
-      HOLD.level = Math.min(HOLD_MAX, Math.max(HOLD_MIN, Math.round(lastCheck / 2)));
-      store.set('ribwork.hold', HOLD);
-    } else holdSkips++;
+      // A comfortable hold, measured to the first urge. Practice starts at half of it; later
+      // checks keep the length practice has grown to, up to 80% of the new measurement.
+      const got = Math.round(st.pt);
+      lastCheck = got >= 4 ? got : null; // shorter is a stray tap
+      if (lastCheck != null) {
+        const c = { at: Date.now(), s: got };
+        HOLD.checks = (HOLD.checks || []).concat(c).slice(-60);
+        HOLD.first = HOLD.first || c;
+        HOLD.pb = Math.max(HOLD.pb || 0, got);
+        const half = Math.round(got / 2), top = Math.round(got * 0.8);
+        HOLD.level = Math.min(HOLD_MAX, Math.max(HOLD_MIN, half, HOLD.checks.length > 1 ? Math.min(HOLD.level, top) : 0));
+        store.set('ribwork.hold', HOLD);
+      }
+    } else { holdSkips++; S.cut[`${st.cyc}-${st.i}`] = st.pt; }
     S.startPerf -= (P.ph[st.i].d - st.pt) * 1000;
     stopVoice();
     resyncCues();
     logic();
+  }
+  // "First urge": note the moment and carry on holding.
+  function markUrge() {
+    if (S.status !== 'running' || !HOLD_IDS.includes(P.id)) return;
+    const st = stateAt(elapsedSec());
+    if (st.lead || P.ph[st.i].k !== 'hold' || S.urgeKey === S.lastKey) return;
+    S.urges.push(st.pt); S.urgeKey = S.lastKey; S.urgeAt = Math.round(st.pt);
+    buzz([20]); announce(`First urge at ${S.urgeAt} seconds`);
   }
   function toggle() {
     if (S.status === 'idle') requestBegin();
@@ -2200,7 +2486,7 @@
     el.main.textContent = idle ? (isLocked(P.id) ? 'Unlock' : 'Begin') : S.status === 'running' ? 'Pause' : 'Resume';
     el.end.hidden = idle;
     $('optBtn').hidden = !idle;
-    if (idle) $('holdOut').hidden = true;
+    if (idle) { $('holdOut').hidden = true; $('urgeBtn').hidden = true; }
     document.body.classList.toggle('is-paused', S.status === 'paused');
     if (S.status === 'paused') document.body.classList.add('reveal');
     else if (S.status === 'running') { document.body.classList.remove('reveal'); }
@@ -2298,10 +2584,11 @@
     else if (P.id === 'belt') el.durNote.textContent = `Setup, then ${c} ${plural(c)} of ${new Set(P.ph.map((p) => p.group)).size} moves · about ${fmt(P.lead + c * P.cycle)}`;
     else if (P.id === 'holdcheck') el.durNote.textContent = 'One comfortable hold, measured';
     else {
-      const effort = P.ph.find((p) => p.ticks);
-      el.durNote.textContent = `${c} ${plural(c)} · ${effort.d} s ${effort.label.toLowerCase()} · about ${fmt(P.lead + c * P.cycle)}`;
+      const efforts = P.ph.filter((p) => p.ticks), effort = efforts[0], last = efforts[efforts.length - 1];
+      const len = last.d !== effort.d ? `${effort.d} to ${last.d}` : effort.d, u = unitCount();
+      el.durNote.textContent = `${u} ${plural(u)} · ${len} s ${effort.label.toLowerCase()} · about ${fmt(P.lead + c * P.cycle)}`;
     }
-    $('optLabel').textContent = isMinutes() ? (set.minutes ? `${set.minutes} minutes` : 'No time limit') : `${c} ${plural(c)}`;
+    $('optLabel').textContent = isMinutes() ? (set.minutes ? `${set.minutes} minutes` : 'No time limit') : `${unitCount()} ${plural(unitCount())}`;
     updateStill();
     $('optBtn').setAttribute('aria-label', `Session options: ${$('optLabel').textContent}${isAdv() ? ', advanced on' : ''}`);
     $('optBtn').classList.toggle('adv-on', isAdv());
@@ -2312,7 +2599,7 @@
   function phaseScale(st) {
     const p = P.ph[st.i], jitter = reduceMotion.matches ? 0 : 1;
     switch (p.vis) {
-      case 'rise': return lerp(SMIN, SMAX, easeInOut(st.p));
+      case 'rise': return lerp(p.from ?? SMIN, p.to ?? SMAX, easeInOut(st.p));
       case 'full': return SMAX + jitter * 0.008 * Math.sin(st.pt * 1.6);
       case 'fall': return lerp(START.fall, SMIN, easeInOut(st.p));
       case 'empty': return SMIN;
@@ -2355,7 +2642,7 @@
       placeDot(0);
       lightPhase(-1);
       const c = cyclesFor();
-      const meta = isLocked(P.id) ? 'Part of the full app' : isMinutes() ? (isFinite(c) ? `${c} breaths, about ${set.minutes} minutes` : 'Open-ended session') : `${c} ${plural(c)}, about ${fmt(P.lead + c * P.cycle)}`;
+      const meta = isLocked(P.id) ? 'Part of the full app' : isMinutes() ? (isFinite(c) ? `${c} breaths, about ${set.minutes} minutes` : 'Open-ended session') : `${unitCount()} ${plural(unitCount())}, about ${fmt(P.lead + c * P.cycle)}`;
       setText(P.ex.idle[0], `${P.cycle}<small>s</small>`, P.ex.idle[1], meta);
       return;
     }
@@ -2390,14 +2677,18 @@
     }
     setHead(head, headNext);
     placeOrb(scale);
-    const inHold = (P.id === 'hold' || P.id === 'holdcheck') && !paused && !st.lead && P.ph[st.i].k === 'hold';
+    const inHold = (HOLD_IDS.includes(P.id) || P.id === 'holdcheck') && !paused && !st.lead && P.ph[st.i].k === 'hold';
     if ($('holdOut').hidden === inHold) {
       $('holdOut').hidden = !inHold;
       $('holdOut').textContent = P.id === 'holdcheck' ? 'Breathe' : 'Breathe now';
     }
+    const urged = inHold && S.urgeKey === S.lastKey;
+    $('urgeBtn').hidden = !inHold || urged || P.id === 'holdcheck';
+    if (urged) hint = `first urge at ${S.urgeAt} s, stay soft`;
     const unit = P.ex.unit[0].replace(/^./, (c) => c.toUpperCase());
     let meta;
-    if (st.lead) meta = (P.ex.lead.steps ? `Setup ${leadStep(st.t).i + 1} of ${P.ex.lead.steps.length} · ` : '') + (isFinite(S.cycles) ? `${S.cycles} ${plural(S.cycles)} ahead` : 'Open-ended');
+    if (st.lead) meta = (P.ex.lead.steps ? `Setup ${leadStep(st.t).i + 1} of ${P.ex.lead.steps.length} · ` : '') + (isFinite(S.cycles) ? `${P.ex.flat ? unitCount() : S.cycles} ${plural(P.ex.flat ? 2 : S.cycles)} ahead` : 'Open-ended');
+    else if (P.ex.flat) meta = `${P.ex.name} · hold ${P.ph[st.i].round + 1} of ${unitCount()}`;
     else if (P.ph[st.i].group != null) meta = `${P.ph[st.i].label} · ${unit.toLowerCase()} ${st.cyc + 1} of ${S.cycles}`;
     else if (isFinite(S.cycles)) meta = `${P.ex.name} · ${unit.toLowerCase()} ${st.cyc + 1} of ${S.cycles}`;
     else meta = `${P.ex.name} · ${unit.toLowerCase()} ${st.cyc + 1}`;
@@ -2426,7 +2717,46 @@
     log.push({ d: dayKey(), s: Math.round(secs), b: P.ex.unit[0] === 'breath' ? reps : 0, x: P.id });
     store.set('ribwork.log', log.slice(-2000));
   }
+  const shortDate = (t) => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  function renderHolds() {
+    const checks = HOLD.checks || [], last = latestCheck();
+    $('st-holds').hidden = !HOLD.pb;
+    if (!HOLD.pb) return;
+    const gain = checks.length > 1 ? last.s - HOLD.first.s : null;
+    $('st-best').textContent = `${HOLD.pb} s`;
+    $('st-last').textContent = last ? `${last.s} s` : '–';
+    $('st-gain').textContent = gain == null ? '–' : `${gain > 0 ? '+' : gain < 0 ? '−' : ''}${Math.abs(gain)} s`;
+    const note = $('chartNote'), svg = $('holdChart');
+    svg.toggleAttribute('hidden', checks.length < 2);
+    note.textContent = !checks.length ? 'Do a hold check to start your chart.' : checks.length < 2 ? 'Check again in a week and your chart starts here.' : 'Comfortable hold at each check. Tap a point for its date.';
+    const urges = (HOLD.log || []).filter((x) => x.u != null);
+    $('urgeNote').hidden = !urges.length;
+    if (urges.length) $('urgeNote').textContent = urges.length > 1 ? `First urge to breathe: about ${urges[urges.length - 1].u} s now, ${urges[0].u} s when you first marked it.` : `First urge to breathe: about ${urges[0].u} s.`;
+    $('checksWrap').hidden = checks.length < 2;
+    $('checksBody').innerHTML = checks.slice().reverse().map((c) => `<tr><td>${shortDate(c.at)}</td><td>${c.s} s</td></tr>`).join('');
+    if (checks.length < 2) return;
+    // One line, seconds against time. The plan's goal shows as a dashed line.
+    const goal = planEx() && PLAN.goal, L = 34, R = 318, T = 18, B = 142;
+    const top = Math.max(goal || 0, ...checks.map((c) => c.s)), stepY = [5, 10, 15, 20, 30, 60, 100].find((x) => top / x <= 4) || 150, maxY = Math.ceil(top * 1.05 / stepY) * stepY;
+    const t0 = checks[0].at, span = last.at - t0 || 1;
+    const x = (t) => L + 6 + (t - t0) / span * (R - L - 12), y = (v) => B - v / maxY * (B - T);
+    let h = '';
+    for (let v = 0; v <= maxY; v += stepY) h += `<line class="gridl" x1="${L}" x2="${R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+    if (goal) h += `<line class="goal" x1="${L}" x2="${R}" y1="${y(goal)}" y2="${y(goal)}"/><text x="${L + 6}" y="${y(goal) - 5}">goal ${goal} s</text>`;
+    h += `<path class="ln" d="M${checks.map((c) => `${x(c.at).toFixed(1)} ${y(c.s).toFixed(1)}`).join('L')}"/>`;
+    checks.forEach((c, i) => {
+      h += `<circle class="pt" cx="${x(c.at).toFixed(1)}" cy="${y(c.s).toFixed(1)}" r="${i === checks.length - 1 ? 6 : 5}"/><circle class="hit" data-i="${i}" cx="${x(c.at).toFixed(1)}" cy="${y(c.s).toFixed(1)}" r="16"/>`;
+    });
+    h += `<text class="val" x="${x(last.at)}" y="${y(last.s) - 11}" text-anchor="end">${last.s} s</text>`;
+    h += `<text x="${L}" y="162">${shortDate(t0)}</text><text x="${R}" y="162" text-anchor="end">${shortDate(last.at)}</text>`;
+    svg.innerHTML = h;
+    svg.setAttribute('aria-label', `Hold checks from ${checks[0].s} seconds on ${shortDate(t0)} to ${last.s} seconds on ${shortDate(last.at)}`);
+  }
+  const showCheck = (e) => { const p = e.target.closest('.hit'), c = p && HOLD.checks[+p.dataset.i]; if (c) $('chartNote').textContent = `${shortDate(c.at)}: ${c.s} s`; };
+  $('holdChart').addEventListener('click', showCheck);
+  $('holdChart').addEventListener('pointerover', showCheck);
   function renderStats() {
+    renderHolds();
     const log = store.get('ribwork.log', []);
     const byDay = {};
     let secs = 0, breaths = 0;
@@ -2480,6 +2810,7 @@
     $('voiceBtn').setAttribute('aria-label', set.voice ? 'Voice guide on. Tap to mute' : 'Voice guide off. Tap to turn on');
     $('opt-haptics').checked = set.haptics;
     $('opt-counts').checked = set.counts;
+    $('opt-awake').checked = set.awake !== false;
     $('row-haptics').hidden = !canVibrate;
     document.body.classList.toggle('no-counts', !set.counts);
     durNote();
@@ -2524,12 +2855,14 @@
   $('opt-voice').addEventListener('change', (e) => setVoice(e.target.checked, true));
   $('voiceBtn').addEventListener('click', () => setVoice(!set.voice, S.status === 'idle'));
   $('opt-haptics').addEventListener('change', (e) => { set.haptics = e.target.checked; saveSettings(); buzz([30]); });
+  $('opt-awake').addEventListener('change', (e) => { set.awake = e.target.checked; saveSettings(); if (S.status === 'running') holdWake(); });
   $('opt-counts').addEventListener('change', (e) => { set.counts = e.target.checked; saveSettings(); reflectSettings(); });
 
   // ---------- Dialogs ----------
   function openDialog(id) {
     const d = $(id);
     if (id === 'dlg-stats') renderStats();
+    if (id === 'dlg-plan') renderPlan();
     if (d.showModal) { if (!d.open) d.showModal(); } else d.setAttribute('open', '');
   }
   function closeDialog(d) { d.close ? d.close() : d.removeAttribute('open'); }
@@ -2577,8 +2910,11 @@
   $('remOn').addEventListener('change', (e) => { set.remind = Object.assign({ time: '21:00' }, set.remind, { on: e.target.checked }); saveSettings(); applyReminder(); });
   $('remTime').addEventListener('change', (e) => { set.remind = Object.assign({ on: false }, set.remind, { time: e.target.value || '21:00' }); saveSettings(); if (set.remind.on) applyReminder(); });
   $('btn-stats').addEventListener('click', () => openDialog('dlg-stats'));
-  $('btn-info').addEventListener('click', () => (P.ex.free && !P.ex.safety ? openInfo(P.id) : openSafety(P.ex.ackAs || P.id, false)));
-  $('btn-done').addEventListener('click', () => closeDialog($('dlg-done')));
+  $('btn-info').addEventListener('click', () => (P.ex.free && !P.ex.safety ? openInfo(P.id) : openSafety(P.ex.about ? P.id : P.ex.ackAs, false)));
+  $('btn-done').addEventListener('click', () => { closeDialog($('dlg-done')); maybeAskReview(); });
+  $('w-check').addEventListener('click', () => { closeDialog($('dlg-welcome')); selectExercise('holdcheck'); requestBegin(); });
+  $('w-hold').addEventListener('click', () => { closeDialog($('dlg-welcome')); selectExercise('hold'); });
+  $('w-calm').addEventListener('click', () => { closeDialog($('dlg-welcome')); selectExercise('478'); });
   $('btn-again').addEventListener('click', () => { closeDialog($('dlg-done')); requestBegin(); });
 
   // ---------- Controls ----------
@@ -2598,6 +2934,7 @@
   el.stage.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.code === 'Space') { e.preventDefault(); toggle(); } });
   el.end.addEventListener('click', () => finish(false));
   $('holdOut').addEventListener('click', breatheNow);
+  $('urgeBtn').addEventListener('click', markUrge);
   document.addEventListener('keydown', (e) => {
     if (document.querySelector('dialog[open]')) return;
     if (e.target.closest('input, button, [role="button"]') && e.key !== 'Escape' && e.key.toLowerCase() !== 's') return;
@@ -2636,6 +2973,25 @@
   }
   fitStage();
   Pro.init();
+
+  // The home-screen widget opens ribwork://start?ex=hold or ?ex=calm and begins right away.
+  function openLaunch(url) {
+    const m = /^ribwork:\/\/start\?ex=(hold|calm)$/.exec(url || '');
+    if (!m) return false;
+    if (S.status !== 'idle') return true; // already breathing: just show the session
+    document.querySelectorAll('dialog[open]').forEach(closeDialog);
+    selectExercise(m[1] === 'hold' ? planEx() || 'hold' : EX[set.calm] ? set.calm : '478');
+    requestBegin();
+    return true;
+  }
+  (async () => {
+    let launched = false;
+    if (Native.app) {
+      Native.app.addListener('appUrlOpen', (e) => openLaunch(e.url));
+      try { const l = await Native.app.getLaunchUrl(); launched = openLaunch(l && l.url); } catch {}
+    }
+    if (isFirstLaunch && !launched) openDialog('dlg-welcome');
+  })();
 
   // The Android app ships its files inside the app, so only the web version caches offline.
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !isNative) {

@@ -26,6 +26,25 @@
 
         </activity>
 
+        <!-- Keeps a breathing session's sound and timing going with the phone locked -->
+        <service
+            android:name=".SessionService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
+        <!-- Home-screen widget: start a session in one tap -->
+        <receiver
+            android:name=".BreatheWidget"
+            android:exported="false"
+            android:label="@string/widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/breathe_widget" />
+        </receiver>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -42,6 +61,10 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Vibration cues at each phase change -->
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Sessions that carry on with the screen off -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- Daily reminder. Inexact alarms only, so the exact-alarm permission the plugin asks for is removed -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />

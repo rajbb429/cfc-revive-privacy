@@ -1,7 +1,7 @@
 {
-  "name": "Breathwork: Ribcage & Midline",
+  "name": "Breath Hold Training: Ribwork",
   "short_name": "Ribwork",
-  "description": "Ribcage and breath training: 4-7-6-6 deep breathing, resisted breathing, belt breaths, Valsalva and Müller maneuvers.",
+  "description": "Build a longer, calmer breath hold step by step, plus 4-7-8, box breathing and ribcage training.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

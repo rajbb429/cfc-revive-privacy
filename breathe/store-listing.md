@@ -9,17 +9,17 @@ and don't list keywords or use words like "best" or "#1": Play's metadata policy
 
 ## App name (max 30 characters)
 
-    4-7-8 & Box Breathing: Ribwork
+    Breath Hold Training: Ribwork
 
-30 characters. Leads with the two most-searched named breathing patterns, which the app
-offers free; the brand, Ribwork, stays as the home-screen label. Only name patterns the app
-really has: Play rejects misleading keywords.
+29 characters. "Breath hold training" is a specific search with fewer competitors than 4-7-8 or
+box breathing, and it's what the app now opens on. The brand, Ribwork, stays as the home-screen
+label. Formerly "4-7-8 & Box Breathing: Ribwork"; the package ID and in-app product ID are unchanged.
 
 ## Short description (max 80 characters)
 
-    4-7-8, box and 4-7-6-6 breathing, plus ribcage and midline breath training
+    Build a longer, calmer breath hold step by step, plus 4-7-8 and box breathing
 
-74 characters. Covers "4-7-8", "box breathing", "4-7-6-6" and the training side.
+77 characters. Says what the title delivers, and keeps the two most-searched breath patterns.
 
 ## Full description (max 4000 characters)
 
